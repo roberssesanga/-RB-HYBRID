@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RB HYBRID</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#fff;font-family:Arial,sans-serif}
+header{padding:20px;background:#111722;border-bottom:1px solid #b68b38}
+.logo{font-size:27px;font-weight:bold;color:#e8bd62}
+.sub{font-size:11px;color:#aaa;margin-top:5px;letter-spacing:2px}
+main{padding:16px;max-width:900px;margin:auto}
+h2{font-size:19px;color:#e8bd62}
+.welcome{padding:20px;background:#151d2a;border-radius:12px;margin-bottom:18px}
+.welcome p{color:#aaa;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#151d2a;padding:17px;border-radius:12px;border:1px solid #263143}
+.card small{color:#aaa}
+.card h3{margin:10px 0 4px;font-size:18px}
+.gold{color:#e8bd62}
+.chart{background:#151d2a;padding:12px;border-radius:12px;margin-top:18px}
+.tradingview-widget-container{height:420px;width:100%}
+.note{font-size:12px;color:#999;line-height:1.5}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">RB HYBRID</div>
+ <div class="sub">INTELLIGENT TRADING SYSTEM</div>
+</header>
+
+<main>
+ <section class="welcome">
+  <h2>Welcome to RB HYBRID</h2>
+  <p>Your trading workspace for Gold, Forex and Cryptocurrency. Analyse markets and prepare your trading decisions in one place.</p>
+  <strong class="gold">MULTIPLE STRATEGIES. ONE POWERFUL SYSTEM.</strong>
+ </section>
+
+ <h2>Trading Markets</h2>
+ <section class="grid">
+  <div class="card">
+   <small>GOLD</small>
+   <h3>XAUUSD</h3>
+   <small>Gold against US Dollar</small>
+  </div>
+  <div class="card">
+   <small>FOREX</small>
+   <h3>Currency Pairs</h3>
+   <small>Major and minor pairs</small>
+  </div>
+  <div class="card">
+   <small>CRYPTO</small>
+   <h3>Bitcoin</h3>
+   <small>BTC / USDT</small>
+  </div>
+  <div class="card">
+   <small>CRYPTO</small>
+   <h3>Ethereum</h3>
+   <small>ETH / USDT</small>
+  </div>
+ </section>
+
+ <section class="chart">
+  <h2>Live Trading Chart</h2>
+  <p class="note">Gold / US Dollar — TradingView chart</p>
+  <div class="tradingview-widget-container">
+   <div id="tradingview_chart" style="height:100%;width:100%"></div>
+   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+   <script type="text/javascript">
+   new TradingView.widget({
+    "autosize":true,
+    "symbol":"OANDA:XAUUSD",
+    "interval":"5",
+    "timezone":"Africa/Kampala",
+    "theme":"dark",
+    "style":"1",
+    "locale":"en",
+    "enable_publishing":false,
+    "allow_symbol_change":true,
+    "container_id":"tradingview_chart"
+   });
+   </script>
+  </div>
+ </section>
+
+ <section class="welcome" style="margin-top:18px">
+  <h2>RB AI Engine</h2>
+  <p>AI market analysis and BUY, SELL or WAIT signals will be added in the next development stage.</p>
+  <p class="gold">Status: Development in progress</p>
+ </section>
+
+ <p class="note">Trading involves risk. This chart is for market analysis, not a guaranteed trading signal.</p>
+</main>
+
+<footer>© 2026 RB HYBRID | Intelligent Trading System</footer>
+</body>
+</html>
