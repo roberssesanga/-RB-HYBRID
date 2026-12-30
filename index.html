@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RB HYBRID v1.6</title>
+<title>RB HYBRID v1.7</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10151f;color:#eef2f8;font-family:Arial,sans-serif}
@@ -14,7 +14,11 @@ h1{margin:0;color:#e6b84b;font-size:25px}
 main{padding:14px;max-width:900px;margin:auto}
 .panel{background:#192434;border:1px solid #344154;border-radius:12px;padding:14px;margin-bottom:13px}
 h2{font-size:17px;margin:0 0 12px;color:#e6b84b}
-select{width:100%;background:#26364b;color:white;border:1px solid #52647b;border-radius:7px;padding:11px;font-size:15px;margin:5px 0 12px}
+select,input{width:100%;background:#26364b;color:white;border:1px solid #52647b;border-radius:7px;padding:11px;font-size:15px;margin:5px 0 12px}
+button{background:#e6b84b;color:#10151f;border:0;border-radius:7px;padding:12px 15px;font-weight:bold;font-size:15px;width:100%;margin:5px 0;cursor:pointer}
+button:disabled{opacity:.4}
+.danger{background:#a83d49;color:white}
+.green{background:#16865f;color:white}
 #chart{height:360px;width:100%;border-radius:8px;overflow:hidden}
 .status{font-size:22px;font-weight:bold;margin:8px 0}
 .wait{color:#f3c45c}.buy{color:#43d69b}.sell{color:#ff7777}
@@ -26,14 +30,17 @@ select{width:100%;background:#26364b;color:white;border:1px solid #52647b;border
 .warning{border:1px solid #b88627;background:#332a18;padding:12px;border-radius:8px;line-height:1.5}
 .muted{color:#aab5c5;font-size:13px;line-height:1.5}
 footer{text-align:center;color:#8996a8;font-size:12px;padding:15px}
+.trade{background:#111b29;border-radius:8px;padding:12px;margin:9px 0;line-height:1.7;font-size:13px}
+.trade strong{color:#e6b84b}
 </style>
 </head>
 <body>
 <header>
 <h1>RB HYBRID</h1>
-<div class="sub">Version 1.6 · Smart Retest Confirmation</div>
+<div class="sub">Version 1.7 · Smart Retest + Paper Futures Account</div>
 </header>
 <main>
+
 <div class="panel">
 <h2>Market Selection</h2>
 <select id="market">
@@ -108,17 +115,65 @@ footer{text-align:center;color:#8996a8;font-size:12px;padding:15px}
 <p class="muted">Experimental levels only. Demo test before considering real trades. Leverage can cause rapid losses and liquidation.</p>
 </div>
 
+<!-- PAPER FUTURES ACCOUNT -->
+<div class="panel">
+<h2>RB HYBRID · Paper Futures Account</h2>
+<div class="warning">Practice account only. Starting virtual balance: $100. No real money and no real Binance orders are used.</div>
+<div class="grid" style="margin-top:10px">
+<div class="item"><small>Virtual Balance</small><strong id="paperBalance">$100.00</strong></div>
+<div class="item"><small>Unrealized P/L</small><strong id="paperUnrealized">$0.00</strong></div>
+<div class="item"><small>Available Balance</small><strong id="paperAvailable">$100.00</strong></div>
+<div class="item"><small>Completed Trades</small><strong id="paperCount">0</strong></div>
+</div>
+
+<h2 style="margin-top:18px">Open a Practice Trade</h2>
+<label class="muted" for="paperSide">Trade direction</label>
+<select id="paperSide">
+<option value="BUY">BUY / LONG</option>
+<option value="SELL">SELL / SHORT</option>
+</select>
+
+<label class="muted" for="paperAmount">Virtual position value (USDT)</label>
+<input id="paperAmount" type="number" min="1" max="100" step="1" value="10">
+
+<div class="muted" id="paperPrice">Current practice price: waiting for market data...</div>
+<button class="green" id="openPaper" onclick="openPaperTrade()">OPEN PAPER TRADE</button>
+<div id="paperMessage" class="muted">Choose BUY or SELL and open a virtual practice trade when market data is available.</div>
+
+<h2 style="margin-top:18px">Open Position</h2>
+<div id="openPosition" class="muted">No open paper position.</div>
+<button id="closePaper" class="danger" onclick="closePaperTrade('Manual close')" disabled>CLOSE PAPER TRADE</button>
+
+<h2 style="margin-top:18px">Trade History</h2>
+<div id="paperHistory" class="muted">No completed paper trades yet.</div>
+<button class="danger" onclick="resetPaperAccount()">RESET PAPER ACCOUNT</button>
+<p class="muted">This simulator uses simplified price-based P/L. It does not include real exchange fees, funding, slippage, liquidity or liquidation mechanics. TP1 and TP2 are tracked as milestones; the position closes at SL, TP3 or when you close it manually.</p>
+</div>
+
 <div class="panel">
 <h2>System Status</h2>
 <div id="systemStatus" class="muted">Starting...</div>
 </div>
 </main>
-<footer>RB HYBRID · Experimental market analysis · No guaranteed profits</footer>
+<footer>RB HYBRID · Experimental market analysis · Paper trading only · No guaranteed profits</footer>
 
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 const marketSelect=document.getElementById("market");
+let currentMarketPrice=null;
+let currentATR=null;
+let paperAccount=loadPaperAccount();
 
+function loadPaperAccount(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("rbHybridPaperV17"));
+  if(saved&&typeof saved.balance==="number")return saved;
+ }catch(e){}
+ return {balance:100,history:[],position:null};
+}
+function savePaperAccount(){
+ localStorage.setItem("rbHybridPaperV17",JSON.stringify(paperAccount));
+}
 function chartSymbol(){
  return marketSelect.value==="XAUUSD"?"OANDA:XAUUSD":"BINANCE:"+marketSelect.value;
 }
@@ -182,12 +237,16 @@ async function getCandles(symbol,interval){
  }));
 }
 function clearGold(){
+ currentMarketPrice=null;
+ currentATR=null;
  document.getElementById("signal").textContent="ANALYSIS PENDING";
  document.getElementById("signal").className="status wait";
  document.getElementById("message").textContent="Gold chart is available, but XAUUSD signal data is not connected.";
  document.getElementById("early").textContent="Gold early warnings are unavailable until gold data is connected.";
  document.getElementById("systemStatus").textContent="Chart only. No XAUUSD signal is being calculated.";
  ["emaRetest","candleConfirm","supportRetest","resistanceRetest","trend","momentum","rsiCheck","alignment","structure","rsiValue","sweep","priceStructure","support","resistance","direction","entry","sl","tp1","tp2","tp3"].forEach(id=>document.getElementById(id).textContent="--");
+ document.getElementById("paperPrice").textContent="Gold paper trading is not enabled because gold signal data is not connected.";
+ renderPaperAccount();
 }
 async function analyse(){
  const symbol=marketSelect.value;
@@ -201,21 +260,20 @@ async function analyse(){
   const closes=m5.map(c=>c.close);
   const higher=m15.map(c=>c.close);
   const last=m5[m5.length-1];
-  const previous=m5[m5.length-2];
   const price=last.close;
+  currentMarketPrice=price;
   const fast5=ema(closes,20),slow5=ema(closes,50);
   const fast15=ema(higher,20),slow15=ema(higher,50);
   const currentRSI=rsi(closes);
   const currentATR=atr(m5);
+  window.currentATR=currentATR;
   const tolerance=Math.max(currentATR*0.25,price*0.0005);
-
   const prior=m5.slice(-21,-1);
   const support=Math.min(...prior.map(c=>c.low));
   const resistance=Math.max(...prior.map(c=>c.high));
   const sweepRange=m5.slice(-13,-1);
   const priorHigh=Math.max(...sweepRange.map(c=>c.high));
   const priorLow=Math.min(...sweepRange.map(c=>c.low));
-
   const trendBull=fast15>slow15;
   const trendBear=fast15<slow15;
   const momentumBull=fast5>slow5;
@@ -229,12 +287,8 @@ async function analyse(){
   const bearSweep=last.high>priorHigh&&last.close<priorHigh;
   const bullBreak=last.close>resistance;
   const bearBreak=last.close<support;
-
-  // EMA20 retest: candle touches the EMA area and closes back above/below it.
   const bullEmaRetest=last.low<=fast5+tolerance&&last.close>fast5&&last.close>last.open;
   const bearEmaRetest=last.high>=fast5-tolerance&&last.close<fast5&&last.close<last.open;
-
-  // Support/resistance retests after price has moved through a level.
   const recent=m5.slice(-7,-1);
   const priorSupport=Math.min(...m5.slice(-27,-7).map(c=>c.low));
   const priorResistance=Math.max(...m5.slice(-27,-7).map(c=>c.high));
@@ -242,13 +296,11 @@ async function analyse(){
   const wasBelowSupport=recent.some(c=>c.close<priorSupport);
   const bullSupportRetest=wasAboveResistance&&last.low<=priorResistance+tolerance&&last.close>priorResistance&&last.close>last.open;
   const bearResistanceRetest=wasBelowSupport&&last.high>=priorSupport-tolerance&&last.close<priorSupport&&last.close<last.open;
-
   const bullRetest=bullEmaRetest||bullSupportRetest;
   const bearRetest=bearEmaRetest||bearResistanceRetest;
 
   const bullStructure=bullSweep||bullBreak||bullRetest;
   const bearStructure=bearSweep||bearBreak||bearRetest;
-
   const buyChecks=[trendBull,momentumBull,rsiBull,alignBull,bullStructure];
   const sellChecks=[trendBear,momentumBear,rsiBear,alignBear,bearStructure];
   const buyCount=buyChecks.filter(Boolean).length;
@@ -262,30 +314,25 @@ async function analyse(){
   put("alignment",alignBull?"PASS BUY":alignBear?"PASS SELL":"NOT MET",alignBull||alignBear);
   put("structure",bullStructure?"PASS BUY":bearStructure?"PASS SELL":"NOT MET",bullStructure||bearStructure);
   document.getElementById("rsiValue").textContent=currentRSI.toFixed(1);
-
   put("emaRetest",bullEmaRetest?"BULLISH RETEST":bearEmaRetest?"BEARISH RETEST":"NOT DETECTED",bullEmaRetest||bearEmaRetest);
   put("candleConfirm",last.close>last.open?"BULLISH CANDLE":last.close<last.open?"BEARISH CANDLE":"NEUTRAL",last.close!==last.open);
   put("supportRetest",bullSupportRetest?"CONFIRMED BUY RETEST":"NOT DETECTED",bullSupportRetest);
   put("resistanceRetest",bearResistanceRetest?"CONFIRMED SELL RETEST":"NOT DETECTED",bearResistanceRetest);
-
   put("sweep",bullSweep?"BULLISH SWEEP":bearSweep?"BEARISH SWEEP":"NOT DETECTED",bullSweep||bearSweep);
   document.getElementById("priceStructure").textContent=
    bullBreak?"BREAKOUT UP":bearBreak?"BREAKOUT DOWN":
    bullRetest?"BULLISH RETEST":bearRetest?"BEARISH RETEST":"INSIDE RANGE";
   document.getElementById("support").textContent=fmt(support);
   document.getElementById("resistance").textContent=fmt(resistance);
-
   let direction="WAIT";
   if(buyReady)direction="BUY";
   else if(sellReady)direction="SELL";
-
   const signal=document.getElementById("signal");
   signal.textContent=direction==="WAIT"?"WAIT":direction+" CONFIRMED";
   signal.className="status "+(direction==="BUY"?"buy":direction==="SELL"?"sell":"wait");
   document.getElementById("message").textContent=
    "BUY confirmations: "+buyCount+"/5. SELL confirmations: "+sellCount+"/5. "+
    (direction==="WAIT"?"Wait for all five conditions to agree.":"All five conditions agree. Experimental signal only.");
-
   const nearResistance=Math.abs(resistance-price)<=Math.max(currentATR*0.3,price*0.0025);
   const nearSupport=Math.abs(price-support)<=Math.max(currentATR*0.3,price*0.0025);
   let early="No early warning. Price is not currently close to the monitored levels.";
@@ -302,7 +349,6 @@ async function analyse(){
   else if(nearSupport)
    early="Price is near support. Bearish confirmations are incomplete. Watch only.";
   document.getElementById("early").textContent=early;
-
   document.getElementById("direction").textContent=direction;
   if(direction!=="WAIT"){
    const risk=currentATR*1.5;
@@ -315,6 +361,8 @@ async function analyse(){
   }else{
    ["entry","sl","tp1","tp2","tp3"].forEach(id=>document.getElementById(id).textContent="--");
   }
+  updatePaperPrice();
+  updatePaperPosition(price);
   document.getElementById("systemStatus").textContent=
    "Binance Futures closed-candle data updated: "+new Date().toLocaleTimeString();
  }catch(error){
@@ -323,12 +371,149 @@ async function analyse(){
   document.getElementById("signal").className="status wait";
  }
 }
+
+/* PAPER FUTURES SIMULATOR */
+function openPaperTrade(){
+ const market=marketSelect.value;
+ const side=document.getElementById("paperSide").value;
+ const amount=Number(document.getElementById("paperAmount").value);
+ if(market==="XAUUSD"){
+  document.getElementById("paperMessage").textContent="Paper trading is currently available for BTCUSDT and ETHUSDT only.";
+  return;
+ }
+ if(!currentMarketPrice||!window.currentATR){
+  document.getElementById("paperMessage").textContent="Waiting for live Binance market data. Try again shortly.";
+  return;
+ }
+ if(paperAccount.position){
+  document.getElementById("paperMessage").textContent="You already have an open paper position. Close it before opening another.";
+  return;
+ }
+ if(!Number.isFinite(amount)||amount<1||amount>paperAccount.balance){
+  document.getElementById("paperMessage").textContent="Enter a position value of at least $1 and no more than your available virtual balance.";
+  return;
+ }
+ const risk=window.currentATR*1.5;
+ const sign=side==="BUY"?1:-1;
+ const entry=currentMarketPrice;
+ paperAccount.position={
+  market,side,amount,entry,
+  quantity:amount/entry,
+  sl:entry-sign*risk,
+  tp1:entry+sign*risk,
+  tp2:entry+sign*risk*2,
+  tp3:entry+sign*risk*3,
+  tp1Hit:false,tp2Hit:false,
+  openedAt:new Date().toLocaleString()
+ };
+ paperAccount.balance-=amount;
+ savePaperAccount();
+ document.getElementById("paperMessage").textContent="Practice position opened. This is virtual only.";
+ renderPaperAccount();
+}
+function paperProfit(position,price){
+ const sign=position.side==="BUY"?1:-1;
+ return (price-position.entry)*position.quantity*sign;
+}
+function updatePaperPosition(price){
+ const p=paperAccount.position;
+ if(!p)return;
+ const sign=p.side==="BUY"?1:-1;
+ if(sign===1){
+  if(price>=p.tp1)p.tp1Hit=true;
+  if(price>=p.tp2)p.tp2Hit=true;
+  if(price>=p.tp3){closePaperTrade("TP3 reached",price);return;}
+  if(price<=p.sl){closePaperTrade("Stop Loss reached",price);return;}
+ }else{
+  if(price<=p.tp1)p.tp1Hit=true;
+  if(price<=p.tp2)p.tp2Hit=true;
+  if(price<=p.tp3){closePaperTrade("TP3 reached",price);return;}
+  if(price>=p.sl){closePaperTrade("Stop Loss reached",price);return;}
+ }
+ renderPaperAccount();
+}
+function closePaperTrade(reason,price){
+ const p=paperAccount.position;
+ if(!p)return;
+ const exitPrice=price||currentMarketPrice||p.entry;
+ const pnl=paperProfit(p,exitPrice);
+ paperAccount.balance+=p.amount+pnl;
+ paperAccount.history.unshift({
+  market:p.market,side:p.side,entry:p.entry,exit:exitPrice,
+  pnl,reason,closedAt:new Date().toLocaleString()
+ });
+ paperAccount.history=paperAccount.history.slice(0,30);
+ paperAccount.position=null;
+ savePaperAccount();
+ document.getElementById("paperMessage").textContent="Practice trade closed: "+reason+". Virtual P/L: "+(pnl>=0?"+":"")+fmt(pnl)+" USDT.";
+ renderPaperAccount();
+}
+function updatePaperPrice(){
+ const el=document.getElementById("paperPrice");
+ if(marketSelect.value==="XAUUSD"){
+  el.textContent="XAUUSD paper trading is not enabled yet.";
+ }else if(currentMarketPrice){
+  el.textContent="Latest closed-candle price: "+fmt(currentMarketPrice)+" USDT";
+ }
+}
+function renderPaperAccount(){
+ const p=paperAccount.position;
+ let unrealized=0;
+ if(p&&currentMarketPrice&&p.market===marketSelect.value){
+  unrealized=paperProfit(p,currentMarketPrice);
+ }
+ document.getElementById("paperBalance").textContent="$"+fmt(paperAccount.balance);
+ document.getElementById("paperUnrealized").textContent=(unrealized>=0?"+$":"-$")+fmt(Math.abs(unrealized));
+ document.getElementById("paperUnrealized").className=unrealized>=0?"pass":"fail";
+ document.getElementById("paperAvailable").textContent="$"+fmt(paperAccount.balance);
+ document.getElementById("paperCount").textContent=paperAccount.history.length;
+ const pos=document.getElementById("openPosition");
+ const closeBtn=document.getElementById("closePaper");
+ closeBtn.disabled=!p;
+ if(!p){
+  pos.textContent="No open paper position.";
+ }else{
+  const livePrice=currentMarketPrice&&p.market===marketSelect.value?currentMarketPrice:p.entry;
+  const pl=paperProfit(p,livePrice);
+  pos.innerHTML="<div class='trade'><strong>"+p.market+" · "+p.side+"</strong><br>"+
+   "Virtual position: $"+fmt(p.amount)+"<br>"+
+   "Entry: "+fmt(p.entry)+"<br>Current price: "+fmt(livePrice)+"<br>"+
+   "Stop Loss: "+fmt(p.sl)+"<br>"+
+   "TP1: "+fmt(p.tp1)+" · "+(p.tp1Hit?"REACHED":"Pending")+"<br>"+
+   "TP2: "+fmt(p.tp2)+" · "+(p.tp2Hit?"REACHED":"Pending")+"<br>"+
+   "TP3: "+fmt(p.tp3)+"<br>"+
+   "Unrealized P/L: <strong>"+(pl>=0?"+":"")+fmt(pl)+" USDT</strong><br>"+
+   "Opened: "+p.openedAt+"</div>";
+ }
+ const history=document.getElementById("paperHistory");
+ if(!paperAccount.history.length){
+  history.textContent="No completed paper trades yet.";
+ }else{
+  history.innerHTML=paperAccount.history.map(t=>
+   "<div class='trade'><strong>"+t.market+" · "+t.side+"</strong><br>"+
+   "Entry: "+fmt(t.entry)+" · Exit: "+fmt(t.exit)+"<br>"+
+   "Virtual P/L: <strong>"+(t.pnl>=0?"+":"")+fmt(t.pnl)+" USDT</strong><br>"+
+   "Result: "+t.reason+"<br>"+t.closedAt+"</div>"
+  ).join("");
+ }
+}
+function resetPaperAccount(){
+ if(!confirm("Reset the virtual account to $100 and delete its practice trade history?"))return;
+ paperAccount={balance:100,history:[],position:null};
+ savePaperAccount();
+ document.getElementById("paperMessage").textContent="Paper account reset to $100.";
+ renderPaperAccount();
+}
+
 marketSelect.addEventListener("change",()=>{
+ currentMarketPrice=null;
+ currentATR=null;
  loadChart();
  analyse();
 });
 loadChart();
 analyse();
+renderPaperAccount();
 setInterval(analyse,15000);
 </script>
 </body>
