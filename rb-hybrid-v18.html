@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RB HYBRID v1.8</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e19;color:#eaf1ff;font-family:Arial,sans-serif}
+header{padding:18px;background:#111d30;border-bottom:2px solid #20c997}
+h1{margin:0;color:#20c997;font-size:25px}
+header p{margin:6px 0 0;color:#9aacc6}
+main{padding:14px;max-width:850px;margin:auto}
+.card{background:#111d30;border:1px solid #263b59;border-radius:12px;padding:14px;margin:12px 0}
+h2{font-size:18px;margin:0 0 12px;color:#20c997}
+h3{font-size:15px;color:#b9c9e1}
+select,input,button{width:100%;padding:12px;margin:5px 0;border-radius:8px;border:1px solid #38506f;background:#0a1424;color:white;font-size:15px}
+button{background:#087e68;border:0;font-weight:bold}
+button.sell{background:#a83d4c}
+button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#0a1424;padding:10px;border-radius:8px;margin:5px 0}
+.stat small{display:block;color:#91a5c2;margin-bottom:5px}
+.stat strong{font-size:17px;overflow-wrap:anywhere}
+.green{color:#37d9a1}.red{color:#ff7180}.yellow{color:#ffd166}
+.muted{color:#9aacc6;font-size:13px;line-height:1.5}
+#log{max-height:230px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:8px;border-bottom:1px solid #263b59;text-align:left}
+a{color:#20c997}
+</style>
+</head>
+<body>
+<header>
+<h1>RB HYBRID</h1>
+<p>Version 1.8 • Crypto Futures + Gold + Forex</p>
+</header>
+<main>
+
+<div class="card">
+<h2>System Status</h2>
+<div class="stat"><small>Market data</small><strong id="status" class="yellow">Starting...</strong></div>
+<div class="stat"><small>Last update</small><strong id="updated">Waiting</strong></div>
+<p class="muted">This app provides market analysis and virtual practice. It does not place real trades.</p>
+</div>
+
+<div class="card">
+<h2>1. Crypto USDT-M Futures Scanner</h2>
+<p class="muted">Scans active Binance USDT perpetual contracts and ranks candidates by 24-hour quote volume. A high-volume coin is not automatically a good trade.</p>
+<button onclick="scanCrypto()">SCAN FUTURES MARKETS</button>
+<div id="scanner">Scanner has not started.</div>
+<label for="crypto">Choose crypto pair</label>
+<select id="crypto" onchange="loadCrypto()">
+<option value="BTCUSDT">BTCUSDT</option>
+<option value="ETHUSDT">ETHUSDT</option>
+</select>
+<div class="grid">
+<div class="stat"><small>Current price</small><strong id="cprice">--</strong></div>
+<div class="stat"><small>M15 trend</small><strong id="ctrend">--</strong></div>
+<div class="stat"><small>M5 momentum</small><strong id="cmomentum">--</strong></div>
+<div class="stat"><small>Signal</small><strong id="csignal">WAIT</strong></div>
+</div>
+<div class="stat"><small>Trade explanation</small><strong id="creason">Waiting for data</strong></div>
+<div class="grid">
+<div class="stat"><small>Stop Loss</small><strong id="csl">--</strong></div>
+<div class="stat"><small>Take Profit 1</small><strong id="ctp1">--</strong></div>
+<div class="stat"><small>Take Profit 2</small><strong id="ctp2">--</strong></div>
+<div class="stat"><small>Take Profit 3</small><strong id="ctp3">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>2. Crypto Futures Practice Account</h2>
+<div class="grid">
+<div class="stat"><small>Virtual balance</small><strong id="cbalance">$100.00</strong></div>
+<div class="stat"><small>Open position</small><strong id="cposition">None</strong></div>
+</div>
+<label>Position value (USD)</label>
+<input id="camount" type="number" value="10" min="1">
+<div class="grid">
+<button onclick="openPaper('crypto','BUY')">PAPER BUY / LONG</button>
+<button class="sell" onclick="openPaper('crypto','SELL')">PAPER SELL / SHORT</button>
+</div>
+<button onclick="closePaper('crypto')">CLOSE CRYPTO POSITION</button>
+<div id="cpnl" class="stat">Unrealised P/L: $0.00</div>
+</div>
+
+<div class="card">
+<h2>3. Gold and Forex Market Data</h2>
+<p class="muted">Connects to Deriv's public market-data feed and loads available symbols. The selected feed must be compared with your Deriv MT5 price before use.</p>
+<button onclick="connectDeriv()">CONNECT DERIV DATA</button>
+<label for="fxsymbol">Available Gold / Forex symbols</label>
+<select id="fxsymbol" onchange="loadDerivCandles()">
+<option value="">Connect to Deriv first</option>
+</select>
+<div class="grid">
+<div class="stat"><small>Current price</small><strong id="gprice">--</strong></div>
+<div class="stat"><small>M15 trend</small><strong id="gtrend">--</strong></div>
+<div class="stat"><small>M5 momentum</small><strong id="gmomentum">--</strong></div>
+<div class="stat"><small>Signal</small><strong id="gsignal">WAIT</strong></div>
+</div>
+<div class="stat"><small>Trade explanation</small><strong id="greason">Waiting for Deriv data</strong></div>
+<div class="grid">
+<div class="stat"><small>Stop Loss</small><strong id="gsl">--</strong></div>
+<div class="stat"><small>Take Profit 1</small><strong id="gtp1">--</strong></div>
+<div class="stat"><small>Take Profit 2</small><strong id="gtp2">--</strong></div>
+<div class="stat"><small>Take Profit 3</small><strong id="gtp3">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>4. Gold / Forex Practice Account</h2>
+<div class="grid">
+<div class="stat"><small>Virtual balance</small><strong id="gbalance">$100.00</strong></div>
+<div class="stat"><small>Open position</small><strong id="gposition">None</strong></div>
+</div>
+<label>Position value (USD)</label>
+<input id="gamount" type="number" value="10" min="1">
+<div class="grid">
+<button onclick="openPaper('gold','BUY')">PAPER BUY / LONG</button>
+<button class="sell" onclick="openPaper('gold','SELL')">PAPER SELL / SHORT</button>
+</div>
+<button onclick="closePaper('gold')">CLOSE GOLD / FOREX POSITION</button>
+<div id="gpnl" class="stat">Unrealised P/L: $0.00</div>
+</div>
+
+<div class="card">
+<h2>5. Practice History</h2>
+<div id="history">No closed practice trades yet.</div>
+</div>
+
+<div class="card">
+<h2>Important Risk Notice</h2>
+<p class="muted">
+Both accounts are virtual and separate. Each starts with $100. Crypto is USDT-M Futures analysis only, not spot trading. This version does not connect to your MT5 account or execute Binance orders. The paper account does not yet model leverage, liquidation, fees, funding or slippage. Signals are experimental and are not guaranteed to be profitable. Test and verify data before making any real trading decisions.
+</p>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:5});
+const money=n=>"$"+Number(n).toFixed(2);
+
+let cryptoPrice=0,goldPrice=0,cryptoSetup=null,goldSetup=null;
+let derivSocket=null,derivSymbols=[],derivPending={};
+let cryptoCandles=[],goldCandles5=[],goldCandles15=[];
+let cryptoAccount=loadAccount("rbHybridPaperV18Crypto");
+let goldAccount=loadAccount("rbHybridPaperV18Gold");
+let history=JSON.parse(localStorage.getItem("rbHybridV18History")||"[]");
+
+function loadAccount(key){
+ try{
+  const x=JSON.parse(localStorage.getItem(key));
+  if(x && Number.isFinite(x.balance))return x;
+ }catch(e){}
+ return {balance:100,position:null};
+}
+function saveAccounts(){
+ localStorage.setItem("rbHybridPaperV18Crypto",JSON.stringify(cryptoAccount));
+ localStorage.setItem("rbHybridPaperV18Gold",JSON.stringify(goldAccount));
+ localStorage.setItem("rbHybridV18History",JSON.stringify(history));
+}
+function logStatus(t){$("status").textContent=t;$("updated").textContent=new Date().toLocaleTimeString();}
+function ema(values,period){
+ if(values.length<period)return null;
+ let k=2/(period+1),v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);
+ return v;
+}
+function rsi(values){
+ if(values.length<15)return 50;
+ let gain=0,loss=0;
+ for(let i=values.length-14;i<values.length;i++){
+  let d=values[i]-values[i-1];
+  if(d>0)gain+=d;else loss-=d;
+ }
+ if(loss===0)return 100;
+ return 100-100/(1+(gain/14)/(loss/14));
+}
+function atr(candles){
+ if(candles.length<15)return 0;
+ let a=[];
+ for(let i=candles.length-14;i<candles.length;i++){
+  let c=candles[i],p=candles[i-1];
+  a.push(Math.max(c.h-c.l,Math.abs(c.h-p.c),Math.abs(c.l-p.c)));
+ }
+ return a.reduce((x,y)=>x+y,0)/a.length;
+}
+function analyse(m15,m5){
+ if(m15.length<55||m5.length<55)return null;
+ let a=m15.map(x=>x.c),b=m5.map(x=>x.c);
+ let trend=ema(a,20)>ema(a,50)?"BULLISH":ema(a,20)<ema(a,50)?"BEARISH":"NEUTRAL";
+ let momentum=ema(b,20)>ema(b,50)?"BULLISH":ema(b,20)<ema(b,50)?"BEARISH":"NEUTRAL";
+ let r=rsi(b),last=m5[m5.length-1],prev=m5[m5.length-2];
+ let hi=Math.max(...m5.slice(-21,-1).map(x=>x.h));
+ let lo=Math.min(...m5.slice(-21,-1).map(x=>x.l));
+ let sweepBuy=last.l<lo&&last.c>lo;
+ let sweepSell=last.h>hi&&last.c<hi;
+ let breakoutBuy=last.c>hi,breakoutSell=last.c<lo;
+ let direction="WAIT",reason="Conditions not fully aligned";
+ if(trend==="BULLISH"&&momentum==="BULLISH"&&r>=50&&last.c>ema(b,20)&&(sweepBuy||breakoutBuy)){
+  direction="BUY";reason=sweepBuy?"Bullish liquidity sweep with trend confirmation":"Bullish breakout with trend confirmation";
+ }
+ if(trend==="BEARISH"&&momentum==="BEARISH"&&r<=50&&last.c<ema(b,20)&&(sweepSell||breakoutSell)){
+  direction="SELL";reason=sweepSell?"Bearish liquidity sweep with trend confirmation":"Bearish breakout with trend confirmation";
+ }
+ let price=last.c,vol=atr(m5),risk=vol*1.5;
+ let sl=direction==="BUY"?price-risk:direction==="SELL"?price+risk:null;
+ return {price,trend,momentum,rsi:r,direction,reason,atr:vol,sl,
+ tp1:direction==="BUY"?price+risk:direction==="SELL"?price-risk:null,
+ tp2:direction==="BUY"?price+risk*2:direction==="SELL"?price-risk*2:null,
+ tp3:direction==="BUY"?price+risk*3:direction==="SELL"?price-risk*3:null};
+}
+function showSetup(s,prefix){
+ if(!s){$(prefix+"signal").textContent="WAIT";$(prefix+"reason").textContent="Not enough candle data";return;}
+ $(prefix+"price").textContent=fmt(s.price);
+ $(prefix+"trend").textContent=s.trend;
+ $(prefix+"momentum").textContent=s.momentum+" | RSI "+s.rsi.toFixed(1);
+ $(prefix+"signal").textContent=s.direction;
+ $(prefix+"signal").className=s.direction==="BUY"?"green":s.direction==="SELL"?"red":"yellow";
+ $(prefix+"reason").textContent=s.reason;
+ $(prefix+"sl").textContent=s.sl?fmt(s.sl):"--";
+ $(prefix+"tp1").textContent=s.tp1?fmt(s.tp1):"--";
+ $(prefix+"tp2").textContent=s.tp2?fmt(s.tp2):"--";
+ $(prefix+"tp3").textContent=s.tp3?fmt(s.tp3):"--";
+}
+async function getBinance(path){
+ const r=await fetch("https://fapi.binance.com"+path);
+ if(!r.ok)throw Error("Binance request failed: "+r.status);
+ return r.json();
+}
+function parseBinance(rows){
+ return rows.slice(0,-1).map(x=>({t:x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));
+}
+async function loadCrypto(){
+ const symbol=$("crypto").value;
+ try{
+  let [a,b]=await Promise.all([
+   getBinance(`/fapi/v1/klines?symbol=${symbol}&interval=15m&limit=100`),
+   getBinance(`/fapi/v1/klines?symbol=${symbol}&interval=5m&limit=100`)
+  ]);
+  let m15=parseBinance(a),m5=parseBinance(b);
+  cryptoCandles=m5;cryptoPrice=m5.at(-1)?.c||0;
+  cryptoSetup=analyse(m15,m5);
+  showSetup(cryptoSetup,"c");
+  updateAccount("crypto");
+  logStatus("Binance Futures data updated");
+ }catch(e){logStatus("Crypto data error: "+e.message);}
+}
+async function scanCrypto(){
+ $("scanner").textContent="Scanning active USDT perpetual markets...";
+ try{
+  const [info,tickers]=await Promise.all([
+   getBinance("/fapi/v1/exchangeInfo"),
+   getBinance("/fapi/v1/ticker/24hr")
+  ]);
+  let eligible=new Set(info.symbols.filter(x=>x.status==="TRADING"&&x.contractType==="PERPETUAL"&&x.quoteAsset==="USDT").map(x=>x.symbol));
+  let top=tickers.filter(x=>eligible.has(x.symbol)).sort((a,b)=>Number(b.quoteVolume)-Number(a.quoteVolume)).slice(0,10);
+  $("scanner").innerHTML="<table><tr><th>Pair</th><th>24h volume (USDT)</th><th>Change</th></tr>"+
+  top.map(x=>`<tr><td><a href="#" onclick="chooseCrypto('${x.symbol}');return false">${x.symbol}</a></td><td>${(Number(x.quoteVolume)/1e6).toFixed(2)}M</td><td>${Number(x.priceChangePercent).toFixed(2)}%</td></tr>`).join("")+"</table>";
+ }catch(e){$("scanner").textContent="Scanner error: "+e.message;}
+}
+function chooseCrypto(s){
+ $("crypto").innerHTML=`<option value="${s}">${s}</option>`+$("crypto").innerHTML;
+ $("crypto").value=s;loadCrypto();
+}
+function connectDeriv(){
+ if(derivSocket)try{derivSocket.close()}catch(e){}
+ $("status").textContent="Connecting to Deriv public data...";
+ derivSocket=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public");
+ derivSocket.onopen=()=>derivSocket.send(JSON.stringify({active_symbols:"full",req_id:1}));
+ derivSocket.onmessage=ev=>{
+  let d;try{d=JSON.parse(ev.data)}catch(e){return}
+  if(d.error){$("status").textContent="Deriv: "+d.error.message;return;}
+  if(d.msg_type==="active_symbols"){
+   derivSymbols=d.active_symbols||[];
+   let list=derivSymbols.filter(x=>{
+    let t=(x.display_name||"")+" "+(x.symbol||"")+" "+(x.market_display_name||"");
+    return /gold|forex|major pairs|minor pairs|currencies/i.test(t);
+   });
+   let sel=$("fxsymbol");
+   sel.innerHTML="";
+   list.forEach(x=>{
+    let op=document.createElement("option");
+    op.value=x.symbol;op.textContent=(x.display_name||x.symbol)+" ("+x.symbol+")";
+    sel.appendChild(op);
+   });
+   let gold=list.find(x=>/gold/i.test(x.display_name||"")||/XAUUSD/i.test(x.symbol||""));
+   if(gold)sel.value=gold.symbol;
+   if(list.length){$("status").textContent="Deriv symbols loaded";loadDerivCandles();}
+   else $("status").textContent="No Gold / Forex symbols returned";
+  }
+  let id=d.req_id;
+  if(id&&derivPending[id]){
+   derivPending[id](d);delete derivPending[id];
+  }
+ };
+ derivSocket.onerror=()=>{$("status").textContent="Deriv connection error";};
+ derivSocket.onclose=()=>{$("status").textContent="Deriv connection closed";};
+}
+let reqCounter=10;
+function derivRequest(payload){
+ return new Promise((resolve,reject)=>{
+  if(!derivSocket||derivSocket.readyState!==1){reject(Error("Connect to Deriv first"));return;}
+  let id=++reqCounter;payload.req_id=id;
+  derivPending[id]=d=>d.error?reject(Error(d.error.message)):resolve(d);
+  derivSocket.send(JSON.stringify(payload));
+  setTimeout(()=>{if(derivPending[id]){delete derivPending[id];reject(Error("Deriv data timeout"));}},15000);
+ });
+}
+function parseDeriv(d){
+ return (d.candles||[]).slice(0,-1).map(x=>({t:x.epoch,o:+x.open,h:+x.high,l:+x.low,c:+x.close}));
+}
+async function loadDerivCandles(){
+ let symbol=$("fxsymbol").value;if(!symbol)return;
+ try{
+  let [a,b]=await Promise.all([
+   derivRequest({ticks_history:symbol,count:100,end:"latest",style:"candles",granularity:900}),
+   derivRequest({ticks_history:symbol,count:100,end:"latest",style:"candles",granularity:300})
+  ]);
+  goldCandles15=parseDeriv(a);goldCandles5=parseDeriv(b);
+  goldPrice=goldCandles5.at(-1)?.c||0;
+  goldSetup=analyse(goldCandles15,goldCandles5);
+  showSetup(goldSetup,"g");
+  updateAccount("gold");
+  logStatus("Deriv candle data updated");
+ }catch(e){$("status").textContent="Deriv data: "+e.message;}
+}
+function account(type){return type==="crypto"?cryptoAccount:goldAccount}
+function currentPrice(type){return type==="crypto"?cryptoPrice:goldPrice}
+function setup(type){return type==="crypto"?cryptoSetup:goldSetup}
+function updateAccount(type){
+ let a=account(type),p=a.position,price=currentPrice(type);
+ let prefix=type==="crypto"?"c":"g";
+ $(prefix+"balance").textContent=money(a.balance);
+ $(prefix+"position").textContent=p?(p.side+" "+p.symbol):"None";
+ let pnl=0;
+ if(p&&price){
+  pnl=(price-p.entry)*(p.side==="BUY"?1:-1)*p.units;
+  if(p.side==="BUY"&&price<=p.sl||p.side==="SELL"&&price>=p.sl){closePaper(type,"SL");return;}
+  if(p.side==="BUY"&&price>=p.tp3||p.side==="SELL"&&price<=p.tp3){closePaper(type,"TP3");return;}
+ }
+ $(prefix+"pnl").textContent="Unrealised P/L: "+money(pnl);
+}
+function openPaper(type,side){
+ let a=account(type),s=setup(type),price=currentPrice(type);
+ if(a.position){alert("Close the existing position first.");return;}
+ if(!s||s.direction!==side){alert("No confirmed "+side+" signal. Wait for the signal conditions.");return;}
+ let amount=Number($(type==="crypto"?"camount":"gamount").value);
+ if(!Number.isFinite(amount)||amount<=0||amount>a.balance){alert("Enter a valid position value within your virtual balance.");return;}
+ let risk=Math.abs(price-s.sl);
+ if(!risk){alert("Stop loss is not available.");return;}
+ a.balance-=amount;
+ a.position={side,symbol:type==="crypto"?$("crypto").value:$("fxsymbol").value,entry:price,amount,units:amount/price,sl:s.sl,tp1:s.tp1,tp2:s.tp2,tp3:s.tp3,opened:Date.now(),tp1Hit:false,tp2Hit:false};
+ saveAccounts();updateAccount(type);
+ alert("Virtual "+side+" position opened. No real order was sent.");
+}
+function closePaper(type,reason="Manual"){
+ let a=account(type),p=a.position;if(!p)return;
+ let price=currentPrice(type)||p.entry;
+ let pnl=(price-p.entry)*(p.side==="BUY"?1:-1)*p.units;
+ a.balance+=p.amount+pnl;
+ history.unshift({symbol:p.symbol,side:p.side,entry:p.entry,exit:price,pnl,reason,time:Date.now()});
+ a.position=null;saveAccounts();updateAccount(type);renderHistory();
+}
+function renderHistory(){
+ $("history").innerHTML=history.length?history.slice(0,20).map(x=>
+ `<div class="stat">${x.symbol} ${x.side} • ${x.reason} • <span class="${x.pnl>=0?"green":"red"}">${money(x.pnl)}</span><br><small>${new Date(x.time).toLocaleString()}</small></div>`
+ ).join(""):"No closed practice trades yet.";
+}
+function monitor(){
+ updateAccount("crypto");updateAccount("gold");
+}
+renderHistory();
+updateAccount("crypto");updateAccount("gold");
+loadCrypto();
+scanCrypto();
+setInterval(loadCrypto,30000);
+setInterval(()=>{if(derivSocket&&derivSocket.readyState===1&&$("fxsymbol").value)loadDerivCandles()},60000);
+setInterval(monitor,3000);
+</script>
+</body>
+</html>
