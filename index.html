@@ -4,97 +4,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RB HYBRID</title>
+<title>RB HYBRID | AI ENGINE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b12;color:#fff;font-family:Arial,sans-serif}
-header{padding:20px;background:#111722;border-bottom:1px solid #b68b38}
-.logo{font-size:27px;font-weight:bold;color:#e8bd62}
-.sub{font-size:11px;color:#aaa;margin-top:5px;letter-spacing:2px}
-main{padding:16px;max-width:900px;margin:auto}
-h2{font-size:19px;color:#e8bd62}
-.welcome{padding:20px;background:#151d2a;border-radius:12px;margin-bottom:18px}
-.welcome p{color:#aaa;font-size:14px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:#151d2a;padding:17px;border-radius:12px;border:1px solid #263143}
-.card small{color:#aaa}
-.card h3{margin:10px 0 4px;font-size:18px}
-.gold{color:#e8bd62}
-.chart{background:#151d2a;padding:12px;border-radius:12px;margin-top:18px}
-.tradingview-widget-container{height:420px;width:100%}
-.note{font-size:12px;color:#999;line-height:1.5}
-footer{text-align:center;color:#777;padding:25px;font-size:12px}
+body{margin:0;background:#080d16;color:#fff;font-family:Arial,sans-serif;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#e7b84b}
+small{color:#8995a8}
+.card{background:#111c2c;border:1px solid #26364b;border-radius:13px;padding:16px;margin-top:16px}
+h2{font-size:17px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#19273a;padding:13px;border-radius:9px}
+.stat b{display:block;margin-top:8px;font-size:19px}
+.green{color:#20d69a}
+.red{color:#ff6375}
+select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #34445a;background:#19273a;color:white;margin-top:8px}
+button{background:#d8a83d;color:#080d16;font-weight:bold;border:0}
+.signal{text-align:center;font-size:25px;font-weight:bold;padding:18px}
+footer{text-align:center;color:#7e8ca1;font-size:12px;margin:25px 0}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">RB HYBRID</div>
- <div class="sub">INTELLIGENT TRADING SYSTEM</div>
+<div>
+<div class="logo">RB HYBRID</div>
+<small>ARTIFICIAL INTELLIGENCE ENGINE</small>
+</div>
+<div>● <span class="green">ONLINE</span></div>
 </header>
 
-<main>
- <section class="welcome">
-  <h2>Welcome to RB HYBRID</h2>
-  <p>Your trading workspace for Gold, Forex and Cryptocurrency. Analyse markets and prepare your trading decisions in one place.</p>
-  <strong class="gold">MULTIPLE STRATEGIES. ONE POWERFUL SYSTEM.</strong>
- </section>
+<div class="card">
+<h2>MARKET SELECTION</h2>
+<select id="market">
+<option>XAUUSD</option>
+<option>EURUSD</option>
+<option>GBPUSD</option>
+<option>BTCUSDT FUTURES</option>
+<option>ETHUSDT FUTURES</option>
+</select>
+<select id="timeframe">
+<option>M5</option><option>M15</option><option>H1</option>
+</select>
+</div>
 
- <h2>Trading Markets</h2>
- <section class="grid">
-  <div class="card">
-   <small>GOLD</small>
-   <h3>XAUUSD</h3>
-   <small>Gold against US Dollar</small>
-  </div>
-  <div class="card">
-   <small>FOREX</small>
-   <h3>Currency Pairs</h3>
-   <small>Major and minor pairs</small>
-  </div>
-  <div class="card">
-   <small>CRYPTO</small>
-   <h3>Bitcoin</h3>
-   <small>BTC / USDT</small>
-  </div>
-  <div class="card">
-   <small>CRYPTO</small>
-   <h3>Ethereum</h3>
-   <small>ETH / USDT</small>
-  </div>
- </section>
+<div class="card">
+<h2>AI MARKET ANALYSIS</h2>
+<div class="grid">
+<div class="stat">MARKET TREND<b id="trend">WAIT</b></div>
+<div class="stat">SIGNAL<b id="signal">WAIT</b></div>
+<div class="stat">ENTRY<b>Pending</b></div>
+<div class="stat">CONFIDENCE<b>Not calculated</b></div>
+</div>
+<div class="signal" id="message">WAITING FOR MARKET DATA</div>
+<button onclick="analyze()">RUN ANALYSIS</button>
+</div>
 
- <section class="chart">
-  <h2>Live Trading Chart</h2>
-  <p class="note">Gold / US Dollar — TradingView chart</p>
-  <div class="tradingview-widget-container">
-   <div id="tradingview_chart" style="height:100%;width:100%"></div>
-   <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-   <script type="text/javascript">
-   new TradingView.widget({
-    "autosize":true,
-    "symbol":"OANDA:XAUUSD",
-    "interval":"5",
-    "timezone":"Africa/Kampala",
-    "theme":"dark",
-    "style":"1",
-    "locale":"en",
-    "enable_publishing":false,
-    "allow_symbol_change":true,
-    "container_id":"tradingview_chart"
-   });
-   </script>
-  </div>
- </section>
+<div class="card">
+<h2>TRADE MANAGEMENT</h2>
+<div>Entry: <b id="entry">--</b></div>
+<div>Stop Loss: <b id="sl">--</b></div>
+<div>Take Profit 1: <b id="tp1">--</b></div>
+<div>Take Profit 2: <b id="tp2">--</b></div>
+<div>Take Profit 3: <b id="tp3">--</b></div>
+</div>
 
- <section class="welcome" style="margin-top:18px">
-  <h2>RB AI Engine</h2>
-  <p>AI market analysis and BUY, SELL or WAIT signals will be added in the next development stage.</p>
-  <p class="gold">Status: Development in progress</p>
- </section>
+<div class="card">
+<h2>ENGINE STATUS</h2>
+<p>Market feed: <span class="red">Not connected</span></p>
+<p>AI analysis: <span class="red">Demo interface</span></p>
+<p>MT5 connection: <span class="red">Not connected</span></p>
+<p>Binance Futures: <span class="red">Not connected</span></p>
+</div>
 
- <p class="note">Trading involves risk. This chart is for market analysis, not a guaranteed trading signal.</p>
-</main>
+<footer>RB HYBRID © 2026 | Trade smart. Manage risk.</footer>
 
-<footer>© 2026 RB HYBRID | Intelligent Trading System</footer>
+<script>
+function analyze(){
+document.getElementById("message").textContent=
+"NO LIVE MARKET DATA — ANALYSIS UNAVAILABLE";
+document.getElementById("signal").textContent="WAIT";
+document.getElementById("trend").textContent="UNKNOWN";
+}
+</script>
 </body>
 </html>
