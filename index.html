@@ -3,88 +3,124 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RB HYBRID | AI ENGINE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RB HYBRID</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d16;color:#fff;font-family:Arial,sans-serif;padding:18px}
+body{margin:0;background:#080d16;color:white;font-family:Arial;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:bold;color:#e7b84b}
-small{color:#8995a8}
-.card{background:#111c2c;border:1px solid #26364b;border-radius:13px;padding:16px;margin-top:16px}
-h2{font-size:17px;margin:0 0 14px}
+.logo{font-size:26px;color:#e7b84b;font-weight:bold}
+small{color:#91a0b5}
+.card{background:#111c2c;border:1px solid #293a50;border-radius:13px;padding:16px;margin-top:16px}
+h2{font-size:17px}
+select{width:100%;padding:14px;background:#19283b;color:white;border:1px solid #34445a;border-radius:8px;margin:7px 0}
+#tradingview_chart{height:430px;width:100%;margin-top:12px}
+.stat{background:#19283b;padding:13px;border-radius:9px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#19273a;padding:13px;border-radius:9px}
-.stat b{display:block;margin-top:8px;font-size:19px}
+.stat b{display:block;margin-top:8px;font-size:18px}
 .green{color:#20d69a}
 .red{color:#ff6375}
-select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #34445a;background:#19273a;color:white;margin-top:8px}
-button{background:#d8a83d;color:#080d16;font-weight:bold;border:0}
-.signal{text-align:center;font-size:25px;font-weight:bold;padding:18px}
-footer{text-align:center;color:#7e8ca1;font-size:12px;margin:25px 0}
+.signal{text-align:center;font-size:23px;font-weight:bold;margin:20px 0}
+button{width:100%;padding:14px;background:#d8a83d;border:0;border-radius:8px;font-weight:bold}
+footer{text-align:center;color:#8190a5;font-size:12px;margin:25px}
 </style>
 </head>
 <body>
+
 <header>
 <div>
 <div class="logo">RB HYBRID</div>
 <small>ARTIFICIAL INTELLIGENCE ENGINE</small>
 </div>
-<div>● <span class="green">ONLINE</span></div>
+<span class="green">● ONLINE</span>
 </header>
 
 <div class="card">
 <h2>MARKET SELECTION</h2>
-<select id="market">
-<option>XAUUSD</option>
-<option>EURUSD</option>
-<option>GBPUSD</option>
-<option>BTCUSDT FUTURES</option>
-<option>ETHUSDT FUTURES</option>
+
+<select id="market" onchange="loadChart()">
+<option value="OANDA:XAUUSD">XAUUSD - GOLD</option>
+<option value="OANDA:EURUSD">EURUSD</option>
+<option value="OANDA:GBPUSD">GBPUSD</option>
+<option value="BINANCE:BTCUSDT.P">BTCUSDT - FUTURES</option>
+<option value="BINANCE:ETHUSDT.P">ETHUSDT - FUTURES</option>
 </select>
-<select id="timeframe">
-<option>M5</option><option>M15</option><option>H1</option>
+
+<select id="timeframe" onchange="loadChart()">
+<option value="5">M5</option>
+<option value="15">M15</option>
+<option value="60">H1</option>
 </select>
 </div>
 
 <div class="card">
-<h2>AI MARKET ANALYSIS</h2>
+<h2>LIVE MARKET CHART</h2>
+<div id="tradingview_chart"></div>
+<small>Market prices and chart data provided by TradingView. Availability depends on the symbol and data provider.</small>
+</div>
+
+<div class="card">
+<h2>RB AI MARKET ANALYSIS</h2>
 <div class="grid">
-<div class="stat">MARKET TREND<b id="trend">WAIT</b></div>
+<div class="stat">TREND<b id="trend">WAIT</b></div>
 <div class="stat">SIGNAL<b id="signal">WAIT</b></div>
 <div class="stat">ENTRY<b>Pending</b></div>
-<div class="stat">CONFIDENCE<b>Not calculated</b></div>
+<div class="stat">CONFIDENCE<b>Pending</b></div>
 </div>
-<div class="signal" id="message">WAITING FOR MARKET DATA</div>
+<div class="signal" id="message">WAITING FOR AI ENGINE</div>
 <button onclick="analyze()">RUN ANALYSIS</button>
 </div>
 
 <div class="card">
 <h2>TRADE MANAGEMENT</h2>
-<div>Entry: <b id="entry">--</b></div>
-<div>Stop Loss: <b id="sl">--</b></div>
-<div>Take Profit 1: <b id="tp1">--</b></div>
-<div>Take Profit 2: <b id="tp2">--</b></div>
-<div>Take Profit 3: <b id="tp3">--</b></div>
+<p>Entry: --</p>
+<p>Stop Loss: --</p>
+<p>Take Profit 1: --</p>
+<p>Take Profit 2: --</p>
+<p>Take Profit 3: --</p>
 </div>
 
 <div class="card">
-<h2>ENGINE STATUS</h2>
-<p>Market feed: <span class="red">Not connected</span></p>
-<p>AI analysis: <span class="red">Demo interface</span></p>
-<p>MT5 connection: <span class="red">Not connected</span></p>
-<p>Binance Futures: <span class="red">Not connected</span></p>
+<h2>CONNECTION STATUS</h2>
+<p>TradingView charts: Embedded</p>
+<p>MT5 execution: Not connected</p>
+<p>Binance Futures: Not connected</p>
+<p>AI signal engine: Under development</p>
 </div>
 
 <footer>RB HYBRID © 2026 | Trade smart. Manage risk.</footer>
 
+<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
+function loadChart(){
+const symbol=document.getElementById("market").value;
+const interval=document.getElementById("timeframe").value;
+
+document.getElementById("tradingview_chart").innerHTML="";
+
+new TradingView.widget({
+autosize:true,
+symbol:symbol,
+interval:interval,
+timezone:"Etc/UTC",
+theme:"dark",
+style:"1",
+locale:"en",
+allow_symbol_change:true,
+hide_side_toolbar:true,
+withdateranges:true,
+container_id:"tradingview_chart"
+});
+}
+
 function analyze(){
 document.getElementById("message").textContent=
-"NO LIVE MARKET DATA — ANALYSIS UNAVAILABLE";
+"WAIT - AI MARKET DATA NOT CONNECTED";
 document.getElementById("signal").textContent="WAIT";
 document.getElementById("trend").textContent="UNKNOWN";
 }
+
+window.addEventListener("load",loadChart);
 </script>
 </body>
 </html>
