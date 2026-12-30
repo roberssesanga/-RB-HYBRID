@@ -3,387 +3,299 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RB HYBRID 1.4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RB HYBRID v1.5</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:14px;background:#090e18;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:15px}
-h1{color:#e8b94e;margin:4px}
-.sub,.muted{color:#a4afc2;font-size:12px;line-height:1.6}
-.card{background:#151e2e;border:1px solid #293950;border-radius:12px;padding:15px;margin:12px 0}
-h2{font-size:17px;color:#e8b94e;margin-top:0}
-select,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:1px solid #394b65;background:#202d42;color:white;font-size:15px}
-button{background:#e0ae42;color:#101725;font-weight:bold;border:0}
-button:disabled{opacity:.6}
-#tradingview_chart{height:370px;width:100%}
-.signal{text-align:center;font-size:27px;font-weight:bold;padding:14px;color:#e8b94e}
-.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #293950;font-size:13px}
-.good{color:#38d69b}.bad{color:#ff7777}
-ul{padding-left:20px;margin-bottom:5px}
-li{padding:4px 0;font-size:13px;color:#cbd4e2}
+body{margin:0;background:#10151f;color:#eef2f8;font-family:Arial,sans-serif}
+header{padding:18px;background:#172131;border-bottom:1px solid #344154}
+h1{margin:0;color:#e6b84b;font-size:25px}
+.sub{color:#aab5c5;font-size:13px;margin-top:5px}
+main{padding:14px;max-width:900px;margin:auto}
+.panel{background:#192434;border:1px solid #344154;border-radius:12px;padding:14px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 12px;color:#e6b84b}
+select,button{background:#26364b;color:white;border:1px solid #52647b;border-radius:7px;padding:11px;font-size:15px}
+select{width:100%;margin:5px 0 12px}
+button{width:100%;background:#b88627;border:0;color:#111;font-weight:bold}
+#chart{height:390px;width:100%;border-radius:8px;overflow:hidden}
+.status{font-size:22px;font-weight:bold;margin:8px 0}
+.wait{color:#f3c45c}.buy{color:#43d69b}.sell{color:#ff7777}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.item{background:#111b29;padding:11px;border-radius:8px}
+.item small{display:block;color:#aab5c5;margin-bottom:5px}
+.item strong{font-size:15px}
+.pass{color:#43d69b}.fail{color:#ff7777}
+.muted{color:#aab5c5;font-size:13px;line-height:1.5}
+.warning{border:1px solid #b88627;background:#332a18;padding:12px;border-radius:8px;line-height:1.5}
+#message{font-size:14px;line-height:1.5}
+footer{text-align:center;color:#8996a8;font-size:12px;padding:15px}
+@media(max-width:480px){#chart{height:330px}.grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-
 <header>
 <h1>RB HYBRID</h1>
-<div class="sub">SMART TRADING • FOREX CFD • CRYPTO FUTURES</div>
-<div class="sub">VERSION 1.4 – ADVANCED CONFIRMATION ENGINE</div>
+<div class="sub">Version 1.5 · Early Warning System</div>
 </header>
 
-<div class="card">
+<main>
+<div class="panel">
 <h2>Market Selection</h2>
-<select id="market" onchange="loadChart()">
-<option value="BTCUSDT">BTCUSDT – Binance Futures</option>
-<option value="ETHUSDT">ETHUSDT – Binance Futures</option>
-<option value="XAUUSD">XAUUSD – Gold</option>
+<select id="market">
+<option value="BTCUSDT">BTCUSDT · Binance Futures</option>
+<option value="ETHUSDT">ETHUSDT · Binance Futures</option>
+<option value="XAUUSD">XAUUSD · Gold chart</option>
 </select>
-<div class="muted">Crypto signals use Binance USDT-M Futures public data. Gold chart is available; gold signal data is pending.</div>
+<div class="muted">Crypto analysis uses Binance USDT-M Futures market data. Gold currently displays a chart only; its signal analysis is not connected yet.</div>
 </div>
 
-<div class="card">
-<h2>Live Trading Chart</h2>
-<div id="tradingview_chart"></div>
+<div class="panel">
+<h2>Live Market Chart · M5</h2>
+<div id="chart"></div>
 </div>
 
-<div class="card">
-<h2>RB HYBRID Signal Engine</h2>
-<div class="muted">Balanced mode • M15 trend + M5 entry • Five confirmations</div>
-<button id="analyzeBtn" onclick="analyze()">ANALYZE MARKET</button>
-<div id="signal" class="signal">WAIT</div>
-<div id="status" class="muted">Ready to analyse.</div>
+<div class="panel">
+<h2>RB HYBRID Market Intelligence</h2>
+<div class="muted">Market: <strong id="selectedMarket">BTCUSDT</strong></div>
+<div class="status wait" id="signal">WAIT</div>
+<div id="message">Waiting for market data...</div>
 </div>
 
-<div class="card">
-<h2>Market Intelligence</h2>
-<div class="line"><span>M15 Trend</span><b id="trend">--</b></div>
-<div class="line"><span>M5 Momentum</span><b id="momentum">--</b></div>
-<div class="line"><span>RSI (14)</span><b id="rsi">--</b></div>
-<div class="line"><span>Signal Strength</span><b id="strength">--</b></div>
-<div class="line"><span>Current Price</span><b id="currentPrice">--</b></div>
-<div class="line"><span>Data Status</span><b id="dataStatus">Not checked</b></div>
+<div class="panel">
+<h2>Early Warning System</h2>
+<div id="early" class="warning">Waiting for market data...</div>
+<p class="muted">Early warnings show when price approaches a possible breakout area. They do not confirm an entry.</p>
 </div>
 
-<div class="card">
+<div class="panel">
 <h2>Advanced Confirmation</h2>
-<div class="line"><span>Trend confirmation</span><b id="cTrend">--</b></div>
-<div class="line"><span>Momentum confirmation</span><b id="cMomentum">--</b></div>
-<div class="line"><span>RSI confirmation</span><b id="cRSI">--</b></div>
-<div class="line"><span>Price alignment</span><b id="cPrice">--</b></div>
-<div class="line"><span>Structure confirmation</span><b id="cStructure">--</b></div>
+<div class="grid">
+<div class="item"><small>M15 Trend</small><strong id="trend">Waiting</strong></div>
+<div class="item"><small>M5 Momentum</small><strong id="momentum">Waiting</strong></div>
+<div class="item"><small>RSI Confirmation</small><strong id="rsiCheck">Waiting</strong></div>
+<div class="item"><small>Price Alignment</small><strong id="alignment">Waiting</strong></div>
+<div class="item"><small>Structure Confirmation</small><strong id="structure">Waiting</strong></div>
+<div class="item"><small>RSI Value</small><strong id="rsiValue">--</strong></div>
+</div>
 </div>
 
-<div class="card">
+<div class="panel">
 <h2>Liquidity Analysis</h2>
-<div class="line"><span>Liquidity Sweep</span><b id="sweep">--</b></div>
-<div class="line"><span>Price Structure</span><b id="structure">--</b></div>
-<div class="line"><span>Support</span><b id="support">--</b></div>
-<div class="line"><span>Resistance</span><b id="resistance">--</b></div>
+<div class="grid">
+<div class="item"><small>Liquidity Sweep</small><strong id="sweep">--</strong></div>
+<div class="item"><small>Price Structure</small><strong id="priceStructure">--</strong></div>
+<div class="item"><small>Support</small><strong id="support">--</strong></div>
+<div class="item"><small>Resistance</small><strong id="resistance">--</strong></div>
+</div>
 </div>
 
-<div class="card">
-<h2>Signal Explanation</h2>
-<ul id="reasons"><li>Run analysis to see the conditions.</li></ul>
-</div>
-
-<div class="card">
+<div class="panel">
 <h2>Trade Setup</h2>
-<div class="line"><span>Market</span><b id="pair">BTCUSDT</b></div>
-<div class="line"><span>Direction</span><b id="direction">WAIT</b></div>
-<div class="line"><span>Entry</span><b id="entry">--</b></div>
-<div class="line"><span>Stop Loss</span><b id="sl">--</b></div>
-<div class="line"><span>Take Profit 1</span><b id="tp1">--</b></div>
-<div class="line"><span>Take Profit 2</span><b id="tp2">--</b></div>
-<div class="line"><span>Take Profit 3</span><b id="tp3">--</b></div>
+<div class="grid">
+<div class="item"><small>Direction</small><strong id="direction">WAIT</strong></div>
+<div class="item"><small>Entry</small><strong id="entry">--</strong></div>
+<div class="item"><small>Stop Loss</small><strong id="sl">--</strong></div>
+<div class="item"><small>Take Profit 1</small><strong id="tp1">--</strong></div>
+<div class="item"><small>Take Profit 2</small><strong id="tp2">--</strong></div>
+<div class="item"><small>Take Profit 3</small><strong id="tp3">--</strong></div>
+</div>
+<p class="muted">Experimental levels only. Confirm independently and test on demo before considering any real trade.</p>
 </div>
 
-<div class="card">
-<h2>Risk Management</h2>
-<div class="muted">Experimental technical signals only. No signal guarantees profit. Demo-test before live trading. Futures leverage can cause rapid losses and liquidation. Check position size, stop loss and liquidation price.</div>
+<div class="panel">
+<h2>System Status</h2>
+<div id="systemStatus" class="muted">Starting...</div>
 </div>
+</main>
 
+<footer>RB HYBRID · Trade carefully. No signal guarantees profit.</footer>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
+const marketSelect=document.getElementById("market");
+let refreshTimer=null;
+
+function chartSymbol(){
+ return marketSelect.value==="XAUUSD"?"OANDA:XAUUSD":"BINANCE:"+marketSelect.value;
+}
 function loadChart(){
- const market=document.getElementById("market").value;
- const symbols={
-  BTCUSDT:"BINANCE:BTCUSDT.P",
-  ETHUSDT:"BINANCE:ETHUSDT.P",
-  XAUUSD:"OANDA:XAUUSD"
- };
- document.getElementById("pair").textContent=market;
- document.getElementById("tradingview_chart").innerHTML="";
- const script=document.createElement("script");
- script.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
- script.async=true;
- script.innerHTML=JSON.stringify({
-  autosize:true,symbol:symbols[market],interval:"5",
-  timezone:"Etc/UTC",theme:"dark",style:"1",locale:"en",
-  allow_symbol_change:true,hide_side_toolbar:true,
-  withdateranges:true,support_host:"https://www.tradingview.com"
+ document.getElementById("chart").innerHTML="";
+ if(typeof TradingView==="undefined"){
+  document.getElementById("chart").innerText="Chart service is loading. Refresh the page if it does not appear.";
+  return;
+ }
+ new TradingView.widget({
+  autosize:true,
+  symbol:chartSymbol(),
+  interval:"5",
+  timezone:"Africa/Kampala",
+  theme:"dark",
+  style:"1",
+  locale:"en",
+  enable_publishing:false,
+  allow_symbol_change:false,
+  container_id:"chart"
  });
- document.getElementById("tradingview_chart").appendChild(script);
- resetAnalysis();
 }
-
-function resetAnalysis(){
- const ids=[
- "trend","momentum","rsi","strength","currentPrice","dataStatus",
- "cTrend","cMomentum","cRSI","cPrice","cStructure",
- "sweep","structure","support","resistance",
- "entry","sl","tp1","tp2","tp3"
- ];
- ids.forEach(id=>{
-  document.getElementById(id).textContent="--";
-  document.getElementById(id).className="";
- });
- document.getElementById("direction").textContent="WAIT";
- document.getElementById("signal").textContent="WAIT";
- document.getElementById("signal").className="signal";
- document.getElementById("status").textContent="Ready to analyse.";
- document.getElementById("reasons").innerHTML="<li>Run analysis to see the conditions.</li>";
+function setText(id,value,pass){
+ const el=document.getElementById(id);
+ el.textContent=value;
+ el.className=pass===true?"pass":pass===false?"fail":"";
 }
-
 function ema(values,period){
- const k=2/(period+1);
- let v=values[0];
- for(let i=1;i<values.length;i++)v=values[i]*k+v*(1-k);
- return v;
+ if(values.length<period)return null;
+ let k=2/(period+1);
+ let result=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++)result=values[i]*k+result*(1-k);
+ return result;
 }
-
-function calculateRSI(values,period=14){
- let gain=0,loss=0;
+function rsi(values,period=14){
+ if(values.length<=period)return 50;
+ let gains=0,losses=0;
  for(let i=values.length-period;i<values.length;i++){
-  const d=values[i]-values[i-1];
-  if(d>0)gain+=d;
-  else loss-=d;
+  const change=values[i]-values[i-1];
+  if(change>0)gains+=change;else losses-=change;
  }
- if(loss===0)return 100;
- if(gain===0)return 0;
- return 100-100/(1+gain/loss);
+ if(losses===0)return 100;
+ return 100-(100/(1+gains/losses));
 }
-
-function calculateATR(candles,period=14){
- let total=0;
- for(let i=candles.length-period;i<candles.length;i++){
+function atr(candles,period=14){
+ if(candles.length<=period)return 0;
+ let ranges=[];
+ for(let i=1;i<candles.length;i++){
   const c=candles[i],p=candles[i-1];
-  total+=Math.max(
-   c[2]-c[3],
-   Math.abs(c[2]-p[4]),
-   Math.abs(c[3]-p[4])
-  );
+  ranges.push(Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close)));
  }
- return total/period;
+ return ranges.slice(-period).reduce((a,b)=>a+b,0)/period;
 }
-
+function number(n){
+ return Number(n).toLocaleString("en-US",{maximumFractionDigits:4});
+}
 async function getCandles(symbol,interval){
  const url="https://fapi.binance.com/fapi/v1/klines?symbol="+symbol+"&interval="+interval+"&limit=100";
  const response=await fetch(url);
- if(!response.ok)throw new Error("Binance request failed: "+response.status);
- return response.json();
+ if(!response.ok)throw new Error("Binance data request failed: "+response.status);
+ const data=await response.json();
+ return data.slice(0,-1).map(k=>({
+  open:Number(k[1]),high:Number(k[2]),low:Number(k[3]),close:Number(k[4])
+ }));
 }
-
-function fmt(n){
- return Number(n).toLocaleString("en-US",{maximumFractionDigits:4});
+function resetGold(){
+ document.getElementById("signal").textContent="ANALYSIS PENDING";
+ document.getElementById("signal").className="status wait";
+ document.getElementById("message").textContent="The XAUUSD chart is available, but gold signal data is not connected yet.";
+ document.getElementById("early").textContent="Gold early warnings are unavailable until gold market data is connected.";
+ document.getElementById("systemStatus").textContent="Chart only. No XAUUSD signal is being calculated.";
+ ["trend","momentum","rsiCheck","alignment","structure","rsiValue","sweep","priceStructure","support","resistance","direction","entry","sl","tp1","tp2","tp3"].forEach(id=>document.getElementById(id).textContent="--");
 }
-
-function showCheck(id,passed){
- const el=document.getElementById(id);
- el.textContent=passed?"PASS":"NOT MET";
- el.className=passed?"good":"bad";
-}
-
-async function analyze(){
- const market=document.getElementById("market").value;
- const btn=document.getElementById("analyzeBtn");
- const signal=document.getElementById("signal");
- const status=document.getElementById("status");
- resetAnalysis();
-
- if(market==="XAUUSD"){
-  status.textContent="Gold signal data connection is pending.";
-  document.getElementById("dataStatus").textContent="Pending";
-  document.getElementById("reasons").innerHTML="<li>Gold data must be connected before generating signals.</li>";
-  return;
- }
-
- btn.disabled=true;
- btn.textContent="ANALYSING...";
- status.textContent="Checking closed Binance Futures candles...";
-
+async function analyse(){
+ const symbol=marketSelect.value;
+ document.getElementById("selectedMarket").textContent=symbol;
+ if(symbol==="XAUUSD"){resetGold();return;}
  try{
-  const [raw15,raw5]=await Promise.all([
-   getCandles(market,"15m"),
-   getCandles(market,"5m")
-  ]);
-
-  const m15=raw15.slice(0,-1);
-  const m5=raw5.slice(0,-1);
-  const c15=m15.map(c=>Number(c[4]));
-  const c5=m5.map(c=>Number(c[4]));
-
-  const fast15=ema(c15.slice(-60),20);
-  const slow15=ema(c15.slice(-60),50);
-  const fast5=ema(c5.slice(-60),20);
-  const slow5=ema(c5.slice(-60),50);
-
-  const rsiNow=calculateRSI(c5);
-  const rsiPrevious=calculateRSI(c5.slice(0,-1));
-  const atr=calculateATR(m5);
+  document.getElementById("systemStatus").textContent="Updating closed-candle Binance Futures data...";
+  const [m5,m15]=await Promise.all([getCandles(symbol,"5m"),getCandles(symbol,"15m")]);
+  const closes=m5.map(c=>c.close);
+  const m15closes=m15.map(c=>c.close);
   const last=m5[m5.length-1];
-  const entry=Number(last[4]);
-  const lastLow=Number(last[3]);
-  const lastHigh=Number(last[2]);
+  const previous=m5[m5.length-2];
+  const price=last.close;
+  const fast5=ema(closes,20),slow5=ema(closes,50);
+  const fast15=ema(m15closes,20),slow15=ema(m15closes,50);
+  const currentRSI=rsi(closes);
+  const currentATR=atr(m5);
+  const prior=m5.slice(-21,-1);
+  const support=Math.min(...prior.map(c=>c.low));
+  const resistance=Math.max(...prior.map(c=>c.high));
+  const sweepRange=m5.slice(-13,-1);
+  const priorHigh=Math.max(...sweepRange.map(c=>c.high));
+  const priorLow=Math.min(...sweepRange.map(c=>c.low));
 
-  const previous20=m5.slice(-21,-1);
-  const support=Math.min(...previous20.map(c=>Number(c[3])));
-  const resistance=Math.max(...previous20.map(c=>Number(c[2])));
+  const trendBull=fast15>slow15;
+  const trendBear=fast15<slow15;
+  const momentumBull=fast5>slow5;
+  const momentumBear=fast5<slow5;
+  const rsiBull=currentRSI>=50;
+  const rsiBear=currentRSI<50;
+  const alignBull=price>fast5;
+  const alignBear=price<fast5;
 
-  const previous12=m5.slice(-13,-1);
-  const low12=Math.min(...previous12.map(c=>Number(c[3])));
-  const high12=Math.max(...previous12.map(c=>Number(c[2])));
+  const bullSweep=last.low<priorLow&&last.close>priorLow;
+  const bearSweep=last.high>priorHigh&&last.close<priorHigh;
+  const bullBreak=last.close>resistance;
+  const bearBreak=last.close<support;
+  const bullStructure=bullSweep||bullBreak;
+  const bearStructure=bearSweep||bearBreak;
 
-  const bullishSweep=lastLow<low12 && entry>low12;
-  const bearishSweep=lastHigh>high12 && entry<high12;
-  const bullishBreak=entry>resistance;
-  const bearishBreak=entry<support;
+  const buyChecks=[trendBull,momentumBull,rsiBull,alignBull,bullStructure];
+  const sellChecks=[trendBear,momentumBear,rsiBear,alignBear,bearStructure];
+  const buyCount=buyChecks.filter(Boolean).length;
+  const sellCount=sellChecks.filter(Boolean).length;
+  const buyReady=buyCount===5;
+  const sellReady=sellCount===5;
 
-  const trend=fast15>slow15?"BULLISH":fast15<slow15?"BEARISH":"NEUTRAL";
-  const momentum=fast5>slow5?"BULLISH":fast5<slow5?"BEARISH":"NEUTRAL";
-
-  const buyTrend=trend==="BULLISH";
-  const sellTrend=trend==="BEARISH";
-  const buyMomentum=momentum==="BULLISH";
-  const sellMomentum=momentum==="BEARISH";
-
-  const buyRSI=rsiNow>45 && rsiNow>rsiPrevious;
-  const sellRSI=rsiNow<55 && rsiNow<rsiPrevious;
-  const buyPrice=entry>fast5;
-  const sellPrice=entry<fast5;
-
-  const buyStructure=bullishSweep||bullishBreak;
-  const sellStructure=bearishSweep||bearishBreak;
-
-  document.getElementById("trend").textContent=trend;
-  document.getElementById("momentum").textContent=momentum;
-  document.getElementById("rsi").textContent=rsiNow.toFixed(1);
-  document.getElementById("currentPrice").textContent=fmt(entry);
-  document.getElementById("support").textContent=fmt(support);
-  document.getElementById("resistance").textContent=fmt(resistance);
-  document.getElementById("dataStatus").textContent="Connected";
-  document.getElementById("dataStatus").className="good";
-
-  document.getElementById("sweep").textContent=
-   bullishSweep?"BULLISH SWEEP":
-   bearishSweep?"BEARISH SWEEP":"NOT DETECTED";
-
-  document.getElementById("structure").textContent=
-   bullishBreak?"BREAK ABOVE RESISTANCE":
-   bearishBreak?"BREAK BELOW SUPPORT":"INSIDE RANGE";
-
-  const buyChecks=[buyTrend,buyMomentum,buyRSI,buyPrice,buyStructure];
-  const sellChecks=[sellTrend,sellMomentum,sellRSI,sellPrice,sellStructure];
+  setText("trend",trendBull?"BULLISH":trendBear?"BEARISH":"NEUTRAL",trendBull||trendBear);
+  setText("momentum",momentumBull?"BULLISH":momentumBear?"BEARISH":"NEUTRAL",momentumBull||momentumBear);
+  setText("rsiCheck",rsiBull?"PASS BUY": "PASS SELL",true);
+  setText("alignment",alignBull?"BUY PASS":alignBear?"SELL PASS":"NOT MET",alignBull||alignBear);
+  setText("structure",bullStructure?"BUY PASS":bearStructure?"SELL PASS":"NOT MET",bullStructure||bearStructure);
+  document.getElementById("rsiValue").textContent=currentRSI.toFixed(1);
+  setText("sweep",bullSweep?"BULLISH SWEEP":bearSweep?"BEARISH SWEEP":"NOT DETECTED",bullSweep||bearSweep);
+  document.getElementById("priceStructure").textContent=(bullBreak?"BREAKOUT UP":bearBreak?"BREAKOUT DOWN":"INSIDE RANGE");
+  document.getElementById("support").textContent=number(support);
+  document.getElementById("resistance").textContent=number(resistance);
 
   let direction="WAIT";
-  let score=0;
+  if(buyReady)direction="BUY";
+  if(sellReady)direction="SELL";
+  const signal=document.getElementById("signal");
+  signal.textContent=direction==="WAIT"?"WAIT":direction+" CONFIRMED";
+  signal.className="status "+(direction==="BUY"?"buy":direction==="SELL"?"sell":"wait");
+  document.getElementById("message").textContent=
+   "BUY confirmations: "+buyCount+"/5. SELL confirmations: "+sellCount+"/5. "+
+   (direction==="WAIT"?"Not all conditions are confirmed. Wait for structure and full alignment.":"All five conditions agree. This is an experimental signal, not a guarantee.");
 
-  if(buyChecks.every(Boolean)){
-   direction="BUY";
-   score=5;
-  }else if(sellChecks.every(Boolean)){
-   direction="SELL";
-   score=5;
-  }else{
-   score=Math.max(
-    buyChecks.filter(Boolean).length,
-    sellChecks.filter(Boolean).length
-   );
+  const nearResistance=Math.abs(resistance-price)<=Math.max(currentATR*0.3,price*0.0025);
+  const nearSupport=Math.abs(price-support)<=Math.max(currentATR*0.3,price*0.0025);
+  let early="No early warning. Price is not currently close to the monitored breakout levels.";
+  if(nearResistance&&trendBull&&momentumBull&&rsiBull){
+   early="PRE-BUY WATCH: Price is approaching resistance while trend and momentum are bullish. Wait for a confirmed breakout or bullish sweep.";
+  }else if(nearSupport&&trendBear&&momentumBear&&rsiBear){
+   early="PRE-SELL WATCH: Price is approaching support while trend and momentum are bearish. Wait for a confirmed breakdown or bearish sweep.";
+  }else if(nearResistance){
+   early="Price is near resistance, but bullish confirmations are incomplete. Watch only; no BUY confirmation.";
+  }else if(nearSupport){
+   early="Price is near support, but bearish confirmations are incomplete. Watch only; no SELL confirmation.";
   }
-
-  const checks=direction==="BUY"?buyChecks:
-   direction==="SELL"?sellChecks:null;
-
-  const ids=["cTrend","cMomentum","cRSI","cPrice","cStructure"];
-  const names=[
-   "M15 trend",
-   "M5 momentum",
-   "RSI recovery",
-   "Price alignment",
-   "Sweep or breakout"
-  ];
-
-  if(direction==="BUY"||direction==="SELL"){
-   checks.forEach((v,i)=>showCheck(ids[i],v));
-  }else{
-   const best=buyChecks.filter(Boolean).length>=sellChecks.filter(Boolean).length?buyChecks:sellChecks;
-   best.forEach((v,i)=>showCheck(ids[i],v));
-  }
-
-  document.getElementById("strength").textContent=
-   direction!=="WAIT"?"Strong (5/5)":
-   score>=3?"Developing ("+score+"/5)":"Weak ("+score+"/5)";
+  document.getElementById("early").textContent=early;
 
   document.getElementById("direction").textContent=direction;
-  signal.textContent=direction;
-  signal.className="signal "+(direction==="BUY"?"good":direction==="SELL"?"bad":"");
-
-  if(direction==="WAIT"){
-   const notes=[];
-   if(trend==="NEUTRAL")notes.push("M15 trend is neutral.");
-   else if(trend!==momentum)notes.push("M15 trend and M5 momentum disagree.");
-
-   if(trend==="BULLISH"&&!buyRSI)notes.push("Bullish RSI recovery is not confirmed.");
-   if(trend==="BEARISH"&&!sellRSI)notes.push("Bearish RSI momentum is not confirmed.");
-
-   if(trend==="BULLISH"&&!buyPrice)notes.push("Price is below M5 EMA20.");
-   if(trend==="BEARISH"&&!sellPrice)notes.push("Price is above M5 EMA20.");
-
-   if(!buyStructure&&!sellStructure)
-    notes.push("No liquidity sweep or breakout. Price remains inside the recent range.");
-
-   if(notes.length===0)
-    notes.push("All five confirmations have not aligned in one direction.");
-
-   document.getElementById("reasons").innerHTML=
-    notes.map(n=>"<li>"+n+"</li>").join("");
-
-   status.textContent="WAIT: all five confirmations must agree before a signal.";
-   return;
+  if(direction!=="WAIT"){
+   const risk=currentATR*1.5;
+   const stop=direction==="BUY"?price-risk:price+risk;
+   const sign=direction==="BUY"?1:-1;
+   document.getElementById("entry").textContent=number(price);
+   document.getElementById("sl").textContent=number(stop);
+   document.getElementById("tp1").textContent=number(price+sign*risk);
+   document.getElementById("tp2").textContent=number(price+sign*risk*2);
+   document.getElementById("tp3").textContent=number(price+sign*risk*3);
+  }else{
+   ["entry","sl","tp1","tp2","tp3"].forEach(id=>document.getElementById(id).textContent="--");
   }
-
-  const distance=atr*1.5;
-  const stop=direction==="BUY"?entry-distance:entry+distance;
-  const targets=[1,2,3].map(r=>
-   direction==="BUY"?entry+distance*r:entry-distance*r
-  );
-
-  document.getElementById("entry").textContent=fmt(entry);
-  document.getElementById("sl").textContent=fmt(stop);
-  document.getElementById("tp1").textContent=fmt(targets[0]);
-  document.getElementById("tp2").textContent=fmt(targets[1]);
-  document.getElementById("tp3").textContent=fmt(targets[2]);
-
-  document.getElementById("reasons").innerHTML=
-   "<li>M15 trend confirmed.</li>"+
-   "<li>M5 momentum confirmed.</li>"+
-   "<li>RSI recovery confirmed.</li>"+
-   "<li>Price aligned with M5 EMA20.</li>"+
-   "<li>Liquidity sweep or breakout detected.</li>";
-
-  status.textContent="Five confirmations aligned. Review the chart and risk before considering a trade.";
-
+  document.getElementById("systemStatus").textContent="Live Binance USDT-M Futures data updated: "+new Date().toLocaleTimeString();
  }catch(error){
-  signal.textContent="DATA ERROR";
-  status.textContent="Could not retrieve Binance Futures data. Check internet and retry. "+error.message;
-  document.getElementById("dataStatus").textContent="Connection failed";
-  document.getElementById("reasons").innerHTML="<li>Market data could not be retrieved.</li>";
- }finally{
-  btn.disabled=false;
-  btn.textContent="ANALYZE MARKET";
+  document.getElementById("systemStatus").textContent="Data error: "+error.message+". Check your internet and try again.";
+  document.getElementById("signal").textContent="DATA UNAVAILABLE";
+  document.getElementById("signal").className="status wait";
  }
 }
-
+marketSelect.addEventListener("change",()=>{
+ loadChart();
+ analyse();
+});
 loadChart();
+analyse();
+refreshTimer=setInterval(analyse,15000);
 </script>
 </body>
 </html>
