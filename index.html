@@ -3,124 +3,225 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RB HYBRID</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d16;color:white;font-family:Arial;padding:16px}
-header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:26px;color:#e7b84b;font-weight:bold}
-small{color:#91a0b5}
-.card{background:#111c2c;border:1px solid #293a50;border-radius:13px;padding:16px;margin-top:16px}
-h2{font-size:17px}
-select{width:100%;padding:14px;background:#19283b;color:white;border:1px solid #34445a;border-radius:8px;margin:7px 0}
-#tradingview_chart{height:430px;width:100%;margin-top:12px}
-.stat{background:#19283b;padding:13px;border-radius:9px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat b{display:block;margin-top:8px;font-size:18px}
-.green{color:#20d69a}
-.red{color:#ff6375}
-.signal{text-align:center;font-size:23px;font-weight:bold;margin:20px 0}
-button{width:100%;padding:14px;background:#d8a83d;border:0;border-radius:8px;font-weight:bold}
-footer{text-align:center;color:#8190a5;font-size:12px;margin:25px}
+body{margin:0;background:#090d16;color:#fff;font-family:Arial,sans-serif;padding:15px}
+header{text-align:center;padding:15px}
+h1{color:#e7b94f;margin:5px}
+.sub{color:#9ba7bb;font-size:13px}
+.card{background:#141c2b;border:1px solid #27354b;border-radius:12px;padding:15px;margin:12px 0}
+h2{font-size:17px;color:#e7b94f;margin-top:0}
+select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #34445e;background:#202c40;color:white;font-size:15px;margin:6px 0}
+button{background:#d9a83e;color:#101521;font-weight:bold;border:0}
+#tradingview_chart{height:380px;width:100%}
+.signal{font-size:25px;font-weight:bold;text-align:center;padding:15px;color:#f5c75c}
+.line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #27354b;font-size:14px}
+.muted{color:#9ba7bb;font-size:12px;line-height:1.5}
+.good{color:#35d49a}.bad{color:#ff7373}
 </style>
 </head>
 <body>
-
 <header>
-<div>
-<div class="logo">RB HYBRID</div>
-<small>ARTIFICIAL INTELLIGENCE ENGINE</small>
-</div>
-<span class="green">● ONLINE</span>
+<h1>RB HYBRID</h1>
+<div class="sub">SMART TRADING • FOREX CFD • CRYPTO FUTURES</div>
 </header>
 
 <div class="card">
-<h2>MARKET SELECTION</h2>
-
+<h2>Market Selection</h2>
 <select id="market" onchange="loadChart()">
-<option value="OANDA:XAUUSD">XAUUSD - GOLD</option>
-<option value="OANDA:EURUSD">EURUSD</option>
-<option value="OANDA:GBPUSD">GBPUSD</option>
-<option value="BINANCE:BTCUSDT.P">BTCUSDT - FUTURES</option>
-<option value="BINANCE:ETHUSDT.P">ETHUSDT - FUTURES</option>
+<option value="BTCUSDT">BTCUSDT - Binance Futures</option>
+<option value="ETHUSDT">ETHUSDT - Binance Futures</option>
+<option value="XAUUSD">XAUUSD - Gold</option>
 </select>
-
-<select id="timeframe" onchange="loadChart()">
-<option value="5">M5</option>
-<option value="15">M15</option>
-<option value="60">H1</option>
-</select>
+<div class="muted">Crypto analysis uses Binance USDT-M futures market data. Gold chart is available; gold signal data is not connected yet.</div>
 </div>
 
 <div class="card">
-<h2>LIVE MARKET CHART</h2>
+<h2>Live Trading Chart</h2>
 <div id="tradingview_chart"></div>
-<small>Market prices and chart data provided by TradingView. Availability depends on the symbol and data provider.</small>
 </div>
 
 <div class="card">
-<h2>RB AI MARKET ANALYSIS</h2>
-<div class="grid">
-<div class="stat">TREND<b id="trend">WAIT</b></div>
-<div class="stat">SIGNAL<b id="signal">WAIT</b></div>
-<div class="stat">ENTRY<b>Pending</b></div>
-<div class="stat">CONFIDENCE<b>Pending</b></div>
-</div>
-<div class="signal" id="message">WAITING FOR AI ENGINE</div>
-<button onclick="analyze()">RUN ANALYSIS</button>
+<h2>RB HYBRID Signal Engine</h2>
+<div class="muted">M15 trend confirmation + M5 entry confirmation</div>
+<button onclick="analyze()">ANALYZE MARKET</button>
+<div id="signal" class="signal">WAIT</div>
+<div id="status" class="muted">Press ANALYZE MARKET to begin.</div>
 </div>
 
 <div class="card">
-<h2>TRADE MANAGEMENT</h2>
-<p>Entry: --</p>
-<p>Stop Loss: --</p>
-<p>Take Profit 1: --</p>
-<p>Take Profit 2: --</p>
-<p>Take Profit 3: --</p>
+<h2>Trade Setup</h2>
+<div class="line"><span>Market</span><b id="pair">BTCUSDT</b></div>
+<div class="line"><span>Direction</span><b id="direction">WAIT</b></div>
+<div class="line"><span>Entry</span><b id="entry">--</b></div>
+<div class="line"><span>Stop Loss</span><b id="sl">--</b></div>
+<div class="line"><span>Take Profit 1</span><b id="tp1">--</b></div>
+<div class="line"><span>Take Profit 2</span><b id="tp2">--</b></div>
+<div class="line"><span>Take Profit 3</span><b id="tp3">--</b></div>
 </div>
 
 <div class="card">
-<h2>CONNECTION STATUS</h2>
-<p>TradingView charts: Embedded</p>
-<p>MT5 execution: Not connected</p>
-<p>Binance Futures: Not connected</p>
-<p>AI signal engine: Under development</p>
+<h2>Risk Management</h2>
+<div class="muted">Use a small risk per trade. Futures leverage increases losses and liquidation risk. Always check your position size and liquidation price before entering.</div>
 </div>
 
-<footer>RB HYBRID © 2026 | Trade smart. Manage risk.</footer>
+<div class="card">
+<h2>System Status</h2>
+<div id="connection" class="muted">Chart: Loading • Futures analysis: Ready to test</div>
+<div class="muted">RB HYBRID version 1.1</div>
+</div>
 
-<script src="https://s3.tradingview.com/tv.js"></script>
 <script>
+let chartLoaded=false;
+
 function loadChart(){
-const symbol=document.getElementById("market").value;
-const interval=document.getElementById("timeframe").value;
-
-document.getElementById("tradingview_chart").innerHTML="";
-
-new TradingView.widget({
-autosize:true,
-symbol:symbol,
-interval:interval,
-timezone:"Etc/UTC",
-theme:"dark",
-style:"1",
-locale:"en",
-allow_symbol_change:true,
-hide_side_toolbar:true,
-withdateranges:true,
-container_id:"tradingview_chart"
-});
+ const market=document.getElementById("market").value;
+ const symbols={
+  BTCUSDT:"BINANCE:BTCUSDT.P",
+  ETHUSDT:"BINANCE:ETHUSDT.P",
+  XAUUSD:"OANDA:XAUUSD"
+ };
+ document.getElementById("pair").textContent=market;
+ const old=document.getElementById("tvscript");
+ if(old) old.remove();
+ document.getElementById("tradingview_chart").innerHTML="";
+ const script=document.createElement("script");
+ script.id="tvscript";
+ script.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+ script.async=true;
+ script.innerHTML=JSON.stringify({
+  autosize:true,
+  symbol:symbols[market],
+  interval:"5",
+  timezone:"Etc/UTC",
+  theme:"dark",
+  style:"1",
+  locale:"en",
+  allow_symbol_change:true,
+  hide_side_toolbar:true,
+  withdateranges:true,
+  support_host:"https://www.tradingview.com"
+ });
+ document.getElementById("tradingview_chart").appendChild(script);
+ chartLoaded=true;
 }
 
-function analyze(){
-document.getElementById("message").textContent=
-"WAIT - AI MARKET DATA NOT CONNECTED";
-document.getElementById("signal").textContent="WAIT";
-document.getElementById("trend").textContent="UNKNOWN";
+function ema(values,period){
+ let k=2/(period+1);
+ let result=values[0];
+ for(let i=1;i<values.length;i++){
+  result=values[i]*k+result*(1-k);
+ }
+ return result;
 }
 
-window.addEventListener("load",loadChart);
+function rsi(values,period=14){
+ let gains=0,losses=0;
+ for(let i=values.length-period;i<values.length;i++){
+  let change=values[i]-values[i-1];
+  if(change>0) gains+=change;
+  else losses-=change;
+ }
+ if(losses===0)return 100;
+ return 100-(100/(1+gains/losses));
+}
+
+function atr(candles,period=14){
+ let total=0;
+ for(let i=candles.length-period;i<candles.length;i++){
+  const c=candles[i],p=candles[i-1];
+  total+=Math.max(c[2]-c[3],Math.abs(c[2]-p[4]),Math.abs(c[3]-p[4]));
+ }
+ return total/period;
+}
+
+async function getCandles(symbol,interval){
+ const url="https://fapi.binance.com/fapi/v1/klines?symbol="+symbol+"&interval="+interval+"&limit=100";
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("Market data request failed ("+response.status+")");
+ return await response.json();
+}
+
+function price(n){
+ return Number(n).toFixed(2);
+}
+
+async function analyze(){
+ const market=document.getElementById("market").value;
+ const signal=document.getElementById("signal");
+ const status=document.getElementById("status");
+ document.getElementById("pair").textContent=market;
+ signal.textContent="ANALYSING...";
+ signal.className="signal";
+ status.textContent="Checking market data. Please wait...";
+ ["direction","entry","sl","tp1","tp2","tp3"].forEach(id=>{
+  document.getElementById(id).textContent="--";
+ });
+
+ if(market==="XAUUSD"){
+  signal.textContent="WAIT";
+  status.textContent="Gold signal data is not connected yet. The TradingView chart is available.";
+  document.getElementById("direction").textContent="DATA PENDING";
+  return;
+ }
+
+ try{
+  const [m15,m5]=await Promise.all([
+   getCandles(market,"15m"),
+   getCandles(market,"5m")
+  ]);
+
+  // Ignore the currently forming candle.
+  const a=m15.slice(0,-1);
+  const b=m5.slice(0,-1);
+  const closes15=a.map(c=>Number(c[4]));
+  const closes5=b.map(c=>Number(c[4]));
+  const fast15=ema(closes15.slice(-60),20);
+  const slow15=ema(closes15.slice(-60),50);
+  const fast5=ema(closes5.slice(-60),20);
+  const momentum=rsi(closes5,14);
+  const volatility=atr(b,14);
+  const last=b[b.length-1];
+  const entry=Number(last[4]);
+  const previousHigh=Number(b[b.length-2][2]);
+  const previousLow=Number(b[b.length-2][3]);
+
+  let direction="WAIT";
+  if(fast15>slow15 && entry>fast5 && momentum>52 && entry>previousHigh){
+   direction="BUY";
+  }else if(fast15<slow15 && entry<fast5 && momentum<48 && entry<previousLow){
+   direction="SELL";
+  }
+
+  signal.textContent=direction;
+  signal.className="signal "+(direction==="BUY"?"good":direction==="SELL"?"bad":"");
+  document.getElementById("direction").textContent=direction;
+
+  if(direction==="WAIT"){
+   status.textContent="No confirmed entry. M15 trend and M5 confirmation must agree.";
+   return;
+  }
+
+  const distance=volatility*1.5;
+  const stop=direction==="BUY"?entry-distance:entry+distance;
+  const targets=[1,2,3].map(r=>direction==="BUY"?entry+distance*r:entry-distance*r);
+
+  document.getElementById("entry").textContent=price(entry);
+  document.getElementById("sl").textContent=price(stop);
+  document.getElementById("tp1").textContent=price(targets[0]);
+  document.getElementById("tp2").textContent=price(targets[1]);
+  document.getElementById("tp3").textContent=price(targets[2]);
+  status.textContent="Analysis complete. M15 trend and M5 momentum confirmed. Check the chart before trading.";
+
+ }catch(error){
+  signal.textContent="DATA ERROR";
+  status.textContent="Could not access Binance Futures data. Check your internet connection and try again. "+error.message;
+ }
+}
+
+loadChart();
 </script>
 </body>
 </html>
