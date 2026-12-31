@@ -1,1 +1,97 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNIPER AI - Forex Trading</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080e19;color:#fff;font-family:Arial,sans-serif}
+header{background:#142238;padding:22px;text-align:center;border-bottom:2px solid #d8b45d}
+header h1{color:#e5bd62;margin:0;font-size:30px;letter-spacing:2px}
+header p{color:#aebbd0}
+main{max-width:850px;margin:auto;padding:14px}
+.card{background:#142238;border:1px solid #344967;border-radius:12px;padding:15px;margin-bottom:14px}
+h2{color:#e5bd62;font-size:18px}
+select,input{width:100%;padding:12px;background:#091526;color:white;border:1px solid #425774;border-radius:7px;margin:7px 0}
+button{padding:13px;border:0;border-radius:7px;background:#c49a42;color:#fff;font-weight:bold;width:100%;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#091526;padding:12px;border-radius:8px;margin-top:8px}
+.stat small{display:block;color:#9eafc8;margin-bottom:7px}
+.stat strong{font-size:17px}
+.green{color:#32d99c}.red{color:#ff6878}.gold{color:#e5bd62}
+p{line-height:1.5;color:#b6c5d9;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>SNIPER AI</h1>
+<p>AI POWERED FOREX TRADING SYSTEM</p>
+<p>Smart Analysis • Precise Entries</p>
+</header>
+<main>
+<div class="card">
+<h2>Trading Dashboard</h2>
+<div class="stat">
+<small>System status</small>
+<strong class="gold">SNIPER AI READY</strong>
+</div>
+</div>
+
+<div class="card">
+<h2>Market Selection</h2>
+<select id="market">
+<option>XAUUSD - GOLD</option>
+<option>EURUSD</option>
+<option>GBPUSD</option>
+<option>USDJPY</option>
+<option>AUDUSD</option>
+<option>USDCAD</option>
+<option>USDCHF</option>
+<option>NZDUSD</option>
+</select>
+<div class="grid">
+<div class="stat"><small>Main timeframe</small><strong>M15</strong></div>
+<div class="stat"><small>Entry timeframe</small><strong>M5</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>RB AI Market Analysis</h2>
+<div class="stat"><small>M15 Trend</small><strong id="trend">WAITING</strong></div>
+<div class="stat"><small>M5 Momentum</small><strong id="momentum">WAITING</strong></div>
+<div class="stat"><small>RSI Confirmation</small><strong id="rsi">WAITING</strong></div>
+<div class="stat"><small>Liquidity Analysis</small><strong id="liquidity">WAITING</strong></div>
+<div class="stat"><small>Market Structure</small><strong id="structure">WAITING</strong></div>
+<div class="stat"><small>Trading Signal</small><strong class="gold" id="signal">WAIT</strong></div>
+<p>Signals will only be generated after market data and confirmation checks are connected and tested.</p>
+</div>
+
+<div class="card">
+<h2>Trade Setup</h2>
+<div class="stat"><small>Entry Price</small><strong id="entry">--</strong></div>
+<div class="grid">
+<div class="stat"><small>Stop Loss</small><strong id="sl">--</strong></div>
+<div class="stat"><small>Take Profit 1</small><strong id="tp1">--</strong></div>
+<div class="stat"><small>Take Profit 2</small><strong id="tp2">--</strong></div>
+<div class="stat"><small>Take Profit 3</small><strong id="tp3">--</strong></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Trading Modes</h2>
+<div class="stat"><strong>Manual Trading</strong><p>Review signals before placing trades.</p></div>
+<div class="stat"><strong>Semi-Automatic</strong><p>Planned MT5 trade confirmation and execution.</p></div>
+<div class="stat"><strong>Automatic Trading</strong><p>Future MT5 integration, subject to testing and risk controls.</p></div>
+</div>
+
+<div class="card">
+<h2>Risk Management</h2>
+<p>Demo trading first. Every trade must have a Stop Loss. Never risk money based on an unverified signal.</p>
+<strong class="gold">Forex Only • Gold Priority</strong>
+</div>
+</main>
+</body>
+</html>
